@@ -38,6 +38,8 @@ final class AppState {
 
     @ObservationIgnored private var deviceListListener: AudioPropertyListener?
     @ObservationIgnored private var enforceScheduled = false
+    /// When auto switch last switched back at once (see enforceNow).
+    @ObservationIgnored private var lastImmediateEnforce = Date.distantPast
     /// UIDs of the currently-connected input devices, to detect plug/unplug.
     @ObservationIgnored private var lastInputUIDs: Set<String> = []
     /// The input you picked in Vaux's menu (its UID): auto switch keeps it
@@ -665,6 +667,20 @@ final class AppState {
         if enforcePreferred { scheduleEnforce() }
     }
 
+    /// A switch Vaux didn't make goes back at once. An app that starts
+    /// recording in between keeps the device it opened: Discord, joining a
+    /// call while macOS had AirPods in for 0.45s, recorded from them for the
+    /// rest of the call. Then once more after macOS settles, as it can
+    /// switch again mid-connect. At most one at once a second, so Vaux and
+    /// macOS can't trade switches.
+    private func enforceNow() {
+        if Date().timeIntervalSince(lastImmediateEnforce) > 1 {
+            lastImmediateEnforce = Date()
+            applyPreferredInput()
+        }
+        scheduleEnforce()
+    }
+
     /// Coalesce + debounce enforcement so we don't fight macOS mid-connect.
     private func scheduleEnforce() {
         guard !enforceScheduled else { return }
@@ -709,7 +725,7 @@ final class AppState {
             applyMuteIntent(to: dev)
             // Whoever switched it, the ranking (or your pick) holds: see
             // pickedInput.
-            if enforcePreferred { scheduleEnforce() }
+            if enforcePreferred { enforceNow() }
         } else {
             // Same device, refreshed for another reason: reflect actual state.
             muted = currentMutedState(dev)
