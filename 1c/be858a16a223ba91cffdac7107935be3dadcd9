@@ -1,0 +1,22 @@
+Sources/CallMuter.swift
+  s_96c555cff64dad::t_494d5c1ffe012d 381-385,390,394
+  s_96c555cff64dad::t_d71abeba4acffa 378-380,386-389,391-393,395-409
+  s_96c555cff64dad::t_e8760a694f0adf 155-159
+  s_96c555cff64dad::t_511d048fb038f7 148-149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1cbe858a16a223ba91cffdac7107935be3dadcd9",
+  "prompts": {},
+  "sessions": {
+    "s_96c555cff64dad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c796a3f3-afe0-4f98-b7de-a1d748675f6b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Brandon Mathis <brandon@imathis.com>"
+    }
+  }
+}
