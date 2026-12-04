@@ -1,0 +1,21 @@
+Sources/AppState.swift
+  s_96c555cff64dad::t_e57fadadb9bf1d 670-683
+  s_96c555cff64dad::t_ef9a73a74d51f9 728
+  s_96c555cff64dad::t_42274b723c59bd 41-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c196ecdacae4b015db747d2959ff63c4d2aca8bc",
+  "prompts": {},
+  "sessions": {
+    "s_96c555cff64dad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c796a3f3-afe0-4f98-b7de-a1d748675f6b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Brandon Mathis <brandon@imathis.com>"
+    }
+  }
+}
