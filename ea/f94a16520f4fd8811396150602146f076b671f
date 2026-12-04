@@ -1,0 +1,19 @@
+project.yml
+  s_96c555cff64dad::t_2710c07273085c 18-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "eaf94a16520f4fd8811396150602146f076b671f",
+  "prompts": {},
+  "sessions": {
+    "s_96c555cff64dad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c796a3f3-afe0-4f98-b7de-a1d748675f6b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Brandon Mathis <brandon@imathis.com>"
+    }
+  }
+}
