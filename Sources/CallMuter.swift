@@ -145,14 +145,18 @@ enum CallMuter {
     }
 
     private static func set(_ app: CallApp, muted target: Bool) -> Outcome {
-        guard let running = NSRunningApplication.runningApplications(withBundleIdentifier: app.bundleID).first
-        else { return .notInCall }
+        guard let process = process(of: app) else { return .notInCall }
+        let running = process.app
         let capturing = CaptureWatcher.isCapturing(app.micBundleID)
         // Only touch apps that are capturing: Discord's mic toggle exists (and
         // plays a sound) even outside a call.
         if target, !capturing { return .notInCall }
         let action = target ? "mute" : "unmute"
-        let pid = running.processIdentifier
+        // Running, but its process can't be found: say so rather than skip.
+        guard let pid = process.pid else {
+            log.notice("\(app.logName, privacy: .public) \(action, privacy: .public): process not found")
+            return target || capturing ? .failed : .notInCall
+        }
         let ax = axApp(pid)
 
         // Electron only builds its AX tree on request. Keep it while the app is
@@ -371,7 +375,38 @@ enum CallMuter {
     // MARK: AX helpers
 
     private static func pid(of app: CallApp) -> pid_t? {
-        NSRunningApplication.runningApplications(withBundleIdentifier: app.bundleID).first?.processIdentifier
+        process(of: app)?.pid
+    }
+
+    /// The app, if running, and its process. LaunchServices can list a
+    /// running app with no pid (-1): Discord, since its launcher runs a
+    /// versioned copy from Application Support (0.0.425). Its process is then
+    /// found by the executable LaunchServices lists; nil if even that fails.
+    private static func process(of app: CallApp) -> (app: NSRunningApplication, pid: pid_t?)? {
+        let running = NSRunningApplication.runningApplications(withBundleIdentifier: app.bundleID)
+        if let listed = running.first(where: { $0.processIdentifier > 0 }) {
+            return (listed, listed.processIdentifier)
+        }
+        guard let first = running.first else { return nil }
+        for listed in running {
+            if let path = listed.executableURL?.path, let pid = pid(executing: path) { return (listed, pid) }
+        }
+        return (first, nil)
+    }
+
+    /// The process running an executable, from the kernel's process list.
+    private static func pid(executing path: String) -> pid_t? {
+        let count = proc_listallpids(nil, 0)
+        guard count > 0 else { return nil }
+        // Room for processes started since counting.
+        var pids = [pid_t](repeating: 0, count: Int(count) + 64)
+        let listed = Int(proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.stride)))
+        var buffer = [UInt8](repeating: 0, count: Int(MAXPATHLEN) * 4)
+        for pid in pids.prefix(max(listed, 0)) where pid > 0 {
+            let length = proc_pidpath(pid, &buffer, UInt32(buffer.count))
+            if length > 0, String(decoding: buffer.prefix(Int(length)), as: UTF8.self) == path { return pid }
+        }
+        return nil
     }
 
     private static func axApp(_ pid: pid_t, timeout: Float = 1) -> AXUIElement {
